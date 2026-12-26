@@ -7,7 +7,7 @@
 // Run after `npm run build`. A tarball path as argument skips packing:
 //   node scripts/check-package.mjs [--live] [path/to/package.tgz]
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
@@ -20,9 +20,9 @@ const npm = (cwd, ...a) => execFileSync('npm', a, { cwd, encoding: 'utf8', stdio
 const node = (...a) => execFileSync(process.execPath, a, { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], timeout: 60_000 })
 
 try {
-  const tarball = given
-    ? resolve(given)
-    : join(dir, JSON.parse(npm(root, 'pack', '--json', '--ignore-scripts', '--pack-destination', dir))[0].filename)
+  // npm 10 builds again here and prints the build output, so find the file instead of reading stdout.
+  if (!given) npm(root, 'pack', '--ignore-scripts', '--pack-destination', dir)
+  const tarball = given ? resolve(given) : join(dir, readdirSync(dir).find((f) => f.endsWith('.tgz')))
   writeFileSync(join(dir, 'package.json'), '{ "private": true, "type": "module" }\n')
   npm(dir, 'install', '--no-audit', '--no-fund', '--loglevel=error', tarball)
 
