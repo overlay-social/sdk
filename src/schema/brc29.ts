@@ -99,7 +99,7 @@ function part(name: string, v: string | undefined): string {
  *   const record = await signPayload(payment({ app, targetTxid, recipient, amount }), { wallet })
  *   const pay = await brc29Output(wallet, { recipientIdentityKey: recipient, satoshis: amount })
  *   await wallet.createAction({
- *     description: 'Tip',
+ *     description: 'Tip a post',
  *     outputs: [
  *       { lockingScript: record.toHex(), satoshis: 0, outputDescription: 'Tip record' },
  *       { lockingScript: pay.lockingScript, satoshis: pay.satoshis,

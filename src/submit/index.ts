@@ -1,7 +1,7 @@
 // The `submit` module: hand a signed transaction to the overlay.
 //
 //   const wallet = await connect({ originator: 'peck.to' })
-//   const action = await wallet.createAction({ description: 'Post', outputs })
+//   const action = await wallet.createAction({ description: 'Publish a post', outputs })
 //   const { admitted } = await submitToOverlay(action) // topic tm_social-content
 //
 // Browser to overlay only: no server, queue or database in between.

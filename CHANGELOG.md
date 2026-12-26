@@ -3,9 +3,30 @@
 All notable changes to `@overlay-social/sdk`. The project follows semver;
 pre-1.0, minor versions may evolve shapes alongside the live overlay contract.
 
-## Unreleased
+## 0.3.0 — unreleased
+
+### Upgrading from 0.2.0
+- Imports from `@overlay-social/sdk` keep working: the `/v1` client has the
+  same surface. One fix changes a result: `getFeed({ bbox })` now selects the
+  area you ask for (see Fixed).
+- New subpaths (`/read`, `/schema`, `/wallet`, `/submit`, `/identity`,
+  `/sanitize`, `/links`, `/dm`, `/peckos`) add capabilities next to the read
+  client. In 0.2.0 they do not exist and fail with
+  `ERR_PACKAGE_PATH_NOT_EXPORTED`.
+- The package now has runtime dependencies (`@bsv/sdk`, `dompurify`,
+  `marked`). An app that only reads loads none of them.
 
 ### Added
+- `PeckRow.source_handle?: SourceHandle` — a source-scoped alias for
+  `author`, present on `app: 'zanaadu'` rows that own an on-chain
+  "user number" (`{ namespace: 'zanaadu', value: '@14', number: 14,
+  kind: 'user_number', membership_proof: 'none' }`, plus `numbers` when a
+  key owns more than one). Additive: comes alongside `author`, never
+  replaces it, and is omitted (not `null`) when the author has no number.
+  `membership_proof: 'none'` is explicit that the value is read from
+  Zanaadu's registry, not verified against their Merkle tree. The number is
+  derived from Zanaadu's registry transactions (a registration advances a
+  counter; entries can change owner through their marketplace).
 - Documents (overlay.social spec 09) in `@overlay-social/sdk/schema`:
   `documentRevision()` builds the unsigned revision record (B text as
   `text/markdown` `utf-8`; MAP `app type post kind doc doc rev [prev] [title]
@@ -67,7 +88,6 @@ pre-1.0, minor versions may evolve shapes alongside the live overlay contract.
 - Tooling: `vitest` test runner, `eslint` (typescript-eslint) lint,
   `npm run verify`, an exports-map check (`npm run check:exports`), and a CI
   workflow running lint, typecheck, tests and build on Node 20 and 22.
-- README section describing the planned modules.
 - `@overlay-social/sdk/peckos`: typed client for apps that run inside Peck OS
   (`PeckOS.detect()`, wallet access through the desktop, and the `open`,
   `notify`, `setTitle` and `setBadge` calls). Same wire protocol as the
@@ -124,7 +144,7 @@ pre-1.0, minor versions may evolve shapes alongside the live overlay contract.
   text without a DOM. `sanitize/browser` is a self-contained single-file
   build. Tests run an XSS corpus of over a hundred payloads; `npm run
   check:sanitize-browser` runs it in a real headless Chrome.
-- Dependencies: `dompurify` and `marked`; `jsdom` as an optional peer
+- Dependencies: `dompurify` (`^3.5.2`, past the published advisories) and `marked`; `jsdom` as an optional peer
   dependency.
 - Contract tests: every contract example validates against the schema and
   round-trips through the client; a live smoke test runs when
@@ -243,6 +263,7 @@ pre-1.0, minor versions may evolve shapes alongside the live overlay contract.
   decimals, no exponent). Both return `null` for input that is not an address.
 
 ### Changed
+- Node 20 or later is required.
 - `identity`: `monogram()` follows peck.to's rule: the first letter or digit
   of the name (any script), upper-cased without locale rules, so leading
   sigils, quotes and emoji are skipped (`$Mikey` gives `M`). A name without a
@@ -264,25 +285,13 @@ pre-1.0, minor versions may evolve shapes alongside the live overlay contract.
   type; the field keeps the referenced type. The vendored schema is unchanged.
 
 ### Fixed
+- README and doc examples: action and output descriptions are at least five
+  characters, which BRC-100 wallets require. `description: 'Post'` was refused.
 - `/v1` `getFeed({ bbox })` sent the box longitude first, but `/v1/feed` reads
   it latitude first, so the box selected the wrong area (usually none). The
   parameter is still `[west, south, east, north]`; it is now sent as
   `south,west,north,east`. Callers that worked around this by passing latitude
   first should switch to the documented order.
-
-## 0.3.0 — 2026-07-29
-
-### Added
-- `PeckRow.source_handle?: SourceHandle` — a source-scoped alias for
-  `author`, present on `app: 'zanaadu'` rows that own an on-chain
-  "user number" (`{ namespace: 'zanaadu', value: '@14', number: 14,
-  kind: 'user_number', membership_proof: 'none' }`, plus `numbers` when a
-  key owns more than one). Additive: comes alongside `author`, never
-  replaces it, and is omitted (not `null`) when the author has no number.
-  `membership_proof: 'none'` is explicit that the value is read from
-  Zanaadu's registry, not verified against their Merkle tree. The number is
-  derived from Zanaadu's registry transactions (a registration advances a
-  counter; entries can change owner through their marketplace).
 
 ## 0.2.0 — 2026-06-12
 

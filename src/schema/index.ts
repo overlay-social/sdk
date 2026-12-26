@@ -2,8 +2,8 @@
 //
 //   const lockingScript = await signPayload(post({ app: 'peck.to', text }), { wallet })
 //   await wallet.createAction({
-//     description: 'Post',
-//     outputs: [{ lockingScript: lockingScript.toHex(), satoshis: 0, outputDescription: 'Post' }],
+//     description: 'Publish a post',
+//     outputs: [{ lockingScript: lockingScript.toHex(), satoshis: 0, outputDescription: 'Post record' }],
 //   })
 //
 // Builders are pure and synchronous; signing goes through a BRC-100 wallet
