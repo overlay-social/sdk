@@ -87,7 +87,7 @@ export interface Tip {
  * Build a tip that readers can prove and count:
  *
  *   const t = await tip({ app: 'peck.to', targetTxid, recipientIdentityKey, satoshis: 500 }, { wallet })
- *   await wallet.createAction({ description: 'Tip', outputs: t.outputs, options: { randomizeOutputs: false } })
+ *   await wallet.createAction({ description: 'Tip a post', outputs: t.outputs, options: { randomizeOutputs: false } })
  *   // then hand the transaction and t.remittance to the recipient (PeerPay / MessageBox)
  *
  * Wallet calls, in order: `getPublicKey` (payee key, then identity key),

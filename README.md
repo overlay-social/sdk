@@ -4,22 +4,20 @@
 [![CI](https://github.com/overlay-social/sdk/actions/workflows/ci.yml/badge.svg)](https://github.com/overlay-social/sdk/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Open%20BSV-blue.svg)](LICENSE)
 
-TypeScript SDK for **overlay.peck.to** — the canonical BSV / BRC-100 social
-overlay behind peck.to, peck.bio, peck.press and friends.
+TypeScript SDK for **overlay.peck.to**, the BSV / BRC-100 social overlay behind
+peck.to, peck.bio, peck.press and friends.
 
-The package root is a **pure read lens**: the hydrated `/v2` read model plus
-the `/v1` facade for identity resolution, profiles, feed, and overlay state. It does **not** write, mint, pay, or federate — those
-capabilities do not exist on the live service, and this SDK only exposes what
-actually runs. The package is being organised into independent subpath modules
-so further capabilities can be added without changing the read client; see
+The package root only reads: the hydrated `/v2` read model plus the `/v1`
+facade for identity resolution, profiles, feed and overlay state. Writing is in
+subpaths of its own (build a record, sign it with the user's wallet, send it to
+the overlay), so an app that only reads loads no wallet or crypto code; see
 [Modules](#modules).
 
 ```bash
 npm install @overlay-social/sdk
 ```
 
-Requires native `fetch` (Node 18+, modern browsers, edge runtimes). On older
-Node, pass your own `fetch` via the constructor.
+Requires native `fetch`: Node 20 or later, modern browsers, edge runtimes.
 
 ## Quick start
 
@@ -360,8 +358,8 @@ import { post, reply, like, signPayload } from '@overlay-social/sdk/schema'
 
 const lockingScript = await signPayload(post({ app: 'peck.to', text: 'gm', tags: ['bsv'] }), { wallet })
 await wallet.createAction({
-  description: 'Post',
-  outputs: [{ lockingScript: lockingScript.toHex(), satoshis: 0, outputDescription: 'Post' }],
+  description: 'Publish a post',
+  outputs: [{ lockingScript: lockingScript.toHex(), satoshis: 0, outputDescription: 'Post record' }],
 })
 ```
 
@@ -445,7 +443,7 @@ Use `tip()`, which builds both outputs and makes the tip provable:
 import { Brc29LinkageError, tip } from '@overlay-social/sdk/schema'
 
 const t = await tip({ app: 'peck.to', targetTxid, recipientIdentityKey: identityKey, satoshis: 500 }, { wallet })
-await wallet.createAction({ description: 'Tip', outputs: t.outputs, options: { randomizeOutputs: false } })
+await wallet.createAction({ description: 'Tip a post', outputs: t.outputs, options: { randomizeOutputs: false } })
 // then hand the transaction and t.remittance to the recipient (PeerPay / MessageBox)
 ```
 
@@ -524,14 +522,14 @@ same transaction as the post it is for:
 import { keyBinding, post, signPayload, toLockingScript, verifyKeyBinding, KEY_BINDING_OUTPUT_DESCRIPTION } from '@overlay-social/sdk/schema'
 import { OVERLAY_TOPICS, hasKeyBinding, submitToOverlay } from '@overlay-social/sdk/submit'
 
-const outputs = [{ lockingScript: (await signPayload(post({ app, text }), { wallet })).toHex(), satoshis: 0, outputDescription: 'post' }]
+const outputs = [{ lockingScript: (await signPayload(post({ app, text }), { wallet })).toHex(), satoshis: 0, outputDescription: 'Post record' }]
 const topics = [OVERLAY_TOPICS.content]
 if (!(await hasKeyBinding(identityKey, loginKey))) {
   const binding = await keyBinding({}, { wallet }) // two signature requests
   outputs.push({ lockingScript: toLockingScript(binding).toHex(), satoshis: 0, outputDescription: KEY_BINDING_OUTPUT_DESCRIPTION })
   topics.push(OVERLAY_TOPICS.keyBinding)
 }
-const action = await wallet.createAction({ description: 'Post', outputs })
+const action = await wallet.createAction({ description: 'Publish a post', outputs })
 await submitToOverlay(action, { topics })
 verifyKeyBinding(outputs[1].lockingScript) // { subject, certifier, signingAddress, fields, valid: true }
 ```
@@ -727,7 +725,7 @@ const wallet = await connect({ originator: 'example.com' })
 console.log(wallet.via) // 'peckos' | 'cwi' | 'local' | 'passkey'
 
 try {
-  await wallet.createAction({ description: 'Post', outputs })
+  await wallet.createAction({ description: 'Publish a post', outputs })
 } catch (e) {
   if (e instanceof WalletRequestError && e.reason === 'insufficient_funds') showTopUp()
   else if (e instanceof WalletRequestError && e.reason === 'cancelled') return
@@ -777,8 +775,8 @@ import { OVERLAY_TOPICS, OverlaySubmitError, submitToOverlay } from '@overlay-so
 const wallet = await connect({ originator: 'example.com' })
 const record = await signPayload(post({ app: 'example.com', text: 'gm' }), { wallet })
 const action = await wallet.createAction({
-  description: 'Post',
-  outputs: [{ lockingScript: record.toHex(), satoshis: 0, outputDescription: 'Post' }],
+  description: 'Publish a post',
+  outputs: [{ lockingScript: record.toHex(), satoshis: 0, outputDescription: 'Post record' }],
 })
 
 try {
@@ -967,7 +965,7 @@ const envelope = await dm.envelope(to, text)
 const lockingScript = await signPayload(envelopeMessage(envelope), { wallet })
 const { txid } = await wallet.createAction({
   description: 'Encrypted DM',
-  outputs: [{ lockingScript: lockingScript.toHex(), satoshis: 0, outputDescription: 'DM' }],
+  outputs: [{ lockingScript: lockingScript.toHex(), satoshis: 0, outputDescription: 'DM envelope' }],
 })
 await dm.sendEnvelope(envelope, { messageId: txid })
 ```

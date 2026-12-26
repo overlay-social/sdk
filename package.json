@@ -77,12 +77,13 @@
   },
   "files": [
     "dist",
+    "CHANGELOG.md",
     "README.md",
     "LICENSE"
   ],
   "sideEffects": false,
   "engines": {
-    "node": ">=18"
+    "node": ">=20"
   },
   "scripts": {
     "build": "tsup && tsup --config tsup.browser.config.ts",
@@ -91,6 +92,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "check:exports": "node scripts/check-exports.mjs",
+    "check:package": "node scripts/check-package.mjs",
     "check:sanitize-browser": "node scripts/check-sanitize-browser.mjs",
     "sync:peck-view": "node scripts/sync-peck-view.mjs",
     "check:peck-view": "node scripts/sync-peck-view.mjs --check",
@@ -108,7 +110,7 @@
   ],
   "dependencies": {
     "@bsv/sdk": "^2.8.7",
-    "dompurify": "^3.4.16",
+    "dompurify": "^3.5.2",
     "marked": "^15.0.12"
   },
   "devDependencies": {

@@ -278,7 +278,7 @@ function httpError(status: number, detail: string | undefined, txid: string | un
 /**
  * Submit a signed transaction to the overlay.
  *
- *   const action = await wallet.createAction({ description: 'Post', outputs })
+ *   const action = await wallet.createAction({ description: 'Publish a post', outputs })
  *   const result = await submitToOverlay(action)
  *   result.admittedTopics // ['tm_social-content']
  *
